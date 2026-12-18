@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor SPED Contábil (ECD) – De/Para de Plano de Contas</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#15202b;--mut:#5d6b7a;--line:#d9dfe6;--pri:#0b5c66;--pri-d:#084650;
+--ok:#1b7f4b;--ok-bg:#e3f4ea;--wa:#9a6700;--wa-bg:#fff3cd;--no:#b42318;--no-bg:#fde4e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:var(--pri-d);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+header h1{margin:0;font-size:18px;font-weight:600}
+#empresa{font-size:13px;opacity:.9}
+main{max-width:1500px;margin:0 auto;padding:18px 24px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h2{margin:0 0 10px;font-size:14px;font-weight:600}
+.drop{display:block;border:1.5px dashed #9fb0c0;border-radius:6px;padding:14px;text-align:center;cursor:pointer;color:var(--mut)}
+.drop:hover,.drop.on{border-color:var(--pri);background:#f1f8f9}
+.drop input{display:none}
+.drop b{color:var(--ink)}
+.meta{margin-top:8px;font-size:12.5px;color:var(--mut)}
+label.f{display:block;margin-bottom:9px;font-size:12.5px;color:var(--mut)}
+label.f input,label.f select{display:block;width:100%;margin-top:3px;padding:7px 8px;border:1px solid var(--line);border-radius:5px;font:inherit;color:var(--ink);background:#fff}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px}
+.chk input{margin-top:3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--mut)}
+.stat.s-all{border-left-color:var(--pri)}.stat.s-ok{border-left-color:var(--ok)}.stat.s-warn{border-left-color:#d4a017}.stat.s-none{border-left-color:var(--no)}
+.stat.act{outline:2px solid var(--pri);background:#f1f8f9}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar input[type=search]{flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button.b{padding:8px 14px;border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:6px;font:inherit;cursor:pointer}
+button.b:hover{background:var(--pri-d)}button.b.sec{background:#fff;color:var(--pri)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.tw{max-height:66vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;z-index:2;background:#e4eaf0;text-align:left;padding:9px 10px;font-size:12.5px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid #edf0f3;vertical-align:middle}
+tr.ok{background:#f6fbf8}tr.warn{background:#fffaf0}tr.none{background:#fff8f7}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--wa-bg);color:var(--wa)}.badge.none{background:var(--no-bg);color:var(--no)}
+.cn{min-width:380px}.cn input,.cn select{width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12.5px;background:#fff}
+.cn input{margin-bottom:3px}
+.mono{font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+#sqlbox{display:none;margin-top:14px}
+#sqlbox textarea{width:100%;height:240px;font:12px/1.4 Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+#msg{margin:0 0 12px;padding:9px 12px;border-radius:6px;display:none;font-size:13px}
+#msg.err{display:block;background:var(--no-bg);color:var(--no)}#msg.info{display:block;background:var(--ok-bg);color:var(--ok)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>Conversor SPED Contábil (ECD) – De/Para de Plano de Contas</h1><div id="empresa">Nenhum arquivo SPED carregado. Tudo é processado localmente no seu navegador.</div></header>
+<main>
+<div id="msg"></div>
+<div class="grid">
+  <div class="card"><h2>1. Arquivo SPED Contábil (.txt)</h2>
+    <label class="drop" id="d1"><input type="file" id="fSped" accept=".txt"><b>Selecione ou arraste o .txt</b><br>ECD com registros I050, I155, I250</label>
+    <div class="meta" id="mSped"></div></div>
+  <div class="card"><h2>2. Plano de Contas novo (.xlsx, .xls, .csv)</h2>
+    <label class="drop" id="d2"><input type="file" id="fPlan" accept=".xlsx,.xls,.csv"><b>Selecione ou arraste a planilha</b><br>Somente contas analíticas são usadas no De/Para</label>
+    <div class="meta" id="mPlan"></div></div>
+  <div class="card"><h2>3. Parâmetros</h2>
+    <div class="row2">
+      <label class="f">CODCFGCTB<input id="pCfg" inputmode="numeric" placeholder="ex.: 53"></label>
+      <label class="f">CODEMP<input id="pEmp" inputmode="numeric" placeholder="ex.: 1"></label></div>
+    <label class="f">Código da conta no SPED exportado
+      <select id="pFmt"><option value="dots">Código Normal com pontos (1.1.1.01.0001)</option><option value="plain">Código Normal sem pontos (111010001)</option><option value="red">Código Reduzido (5)</option></select></label>
+    <label class="chk"><input type="checkbox" id="oMov"> Exibir apenas contas com saldo ou movimento (I155 / I250)</label>
+    <label class="chk"><input type="checkbox" id="oSig" checked> Remover assinatura digital antiga ao final do .txt</label>
+    <label class="f">Origem dos saldos do SQL (I157)
+      <select id="pSrc"><option value="first">I155 – primeiro período (saldo inicial)</option><option value="last">I155 – último período (saldo final)</option><option value="c155">C155 – saldos finais da ECD anterior</option></select></label>
+    <label class="chk"><input type="checkbox" id="oSql" checked> SQL INSERT apenas para contas com saldo inicial maior que zero</label>
+    <label class="chk"><input type="checkbox" id="oRebuild" checked> Reconstruir contas sintéticas (I050) com o plano novo</label>
+  </div>
+</div>
+
+<div class="stats" id="stats">
+  <button class="stat s-all act" data-f="all"><b id="cAll">0</b><span>Todas</span></button>
+  <button class="stat s-ok" data-f="ok"><b id="cOk">0</b><span>Confirmadas (≥ 80%)</span></button>
+  <button class="stat s-warn" data-f="warn"><b id="cWarn">0</b><span>Alerta / Sugestão (48–79%)</span></button>
+  <button class="stat s-none" data-f="none"><b id="cNone">0</b><span>Não identificadas</span></button>
+</div>
+<div class="bar">
+  <input type="search" id="q" placeholder="Buscar por código, descrição, centro de custo ou conta nova…">
+  <button class="b sec" id="bSql" disabled>Gerar SQL (I157)</button>
+  <button class="b" id="bExp" disabled>Exportar SPED ajustado (.txt)</button>
+</div>
+<div class="tw"><table>
+  <thead><tr><th>Status</th><th>Conta antiga (SPED)</th><th>Descrição SPED</th><th>Centro de custo</th><th style="text-align:right">Saldo inicial (I155)</th><th>D/C</th><th>Conta nova</th></tr></thead>
+  <tbody id="tb"><tr><td colspan="7" class="empty">Carregue o SPED e o plano de contas novo para começar.</td></tr></tbody>
+</table></div>
+
+<div class="card" id="sqlbox"><h2>Script SQL – Registro I157 (TBLPARPLACNTANT)</h2>
+  <div class="bar"><button class="b sec" id="bCopy">Copiar SQL</button><button class="b sec" id="bDown">Baixar .sql</button><span id="sqlInfo" class="meta"></span></div>
+  <textarea id="sqlTxt" readonly></textarea></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+//#CORE-START  (lógica pura, sem DOM)
+/* ===== Leitura do arquivo e detecção de encoding ===== */
+function decodeSped(buf){
+  const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  // O bloco de assinatura (binário) fica depois da linha |9999|...|
+  let end=u8.length;
+  const k=[0x7C,0x39,0x39,0x39,0x39,0x7C]; // "|9999|"
+  for(let i=0;i<u8.length-6;i++){
+    if(u8[i]===k[0]&&u8[i+1]===k[1]&&u8[i+2]===k[2]&&u8[i+3]===k[3]&&u8[i+4]===k[4]&&u8[i+5]===k[5]){
+      let j=i; while(j<u8.length&&u8[j]!==0x0A)j++; end=Math.min(j+1,u8.length); break; }
+  }
+  const body=u8.subarray(0,end), tail=u8.subarray(end);
+  let text,enc='utf-8';
+  try{ text=new TextDecoder('utf-8',{fatal:true}).decode(body); }
+  catch(e){ enc='windows-1252'; text=new TextDecoder('windows-1252').decode(body); }
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  return {text,enc,tail};
+}
+const CP1252={0x20AC:0x80,0x201A:0x82,0x192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2C6:0x88,0x2030:0x89,0x160:0x8A,0x2039:0x8B,0x152:0x8C,0x17D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2DC:0x98,0x2122:0x99,0x161:0x9A,0x203A:0x9B,0x153:0x9C,0x17E:0x9E,0x178:0x9F};
+function encodeText(text,enc){
+  if(enc==='utf-8')return new TextEncoder().encode(text);
+  const o=new Uint8Array(text.length);
+  for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);o[i]=c<256?c:(CP1252[c]||63);}
+  return o;
+}
+const num=s=>{const v=parseFloat(String(s||'0').replace(',','.'));return isNaN(v)?0:v};
+const fmtBR=n=>n.toFixed(2).replace('.',',');
+const sgn=(v,dc)=>dc==='C'?-v:v;
+
+/* ===== Parser do SPED ===== */
+function parseSped(text){
+  const eol=text.includes('\r\n')?'\r\n':'\n';
+  const lines=text.split(/\r?\n/); while(lines.length&&lines[lines.length-1]==='')lines.pop();
+  const sp={eol,lines,empresa:'',cnpj:'',dtIni:'',accts:[],byCod:{},rows:[],periodos:0};
+  const mov=new Set(), bal=[], c155=[], perRows={}; let per=0;
+  for(const l of lines){
+    const f=l.split('|'), r=f[1];
+    if(r==='0000'){sp.dtIni=f[3];sp.empresa=f[5];sp.cnpj=f[6];}
+    else if(r==='I050'&&f[4]==='A'){const a={cod:f[6].trim(),nat:f[3],nivel:f[5],desc:f[8]};sp.accts.push(a);sp.byCod[a.cod]=a;}
+    else if(r==='I150')per++;
+    else if(r==='I155'){
+      const c=f[2].trim();
+      if([4,6,7,8].some(i=>num(f[i])!==0))mov.add(c);
+      if(per===1)bal.push({cod:c,cc:(f[3]||'').trim(),sld:num(f[4]),dc:f[5]||'D'});
+      (perRows[per]=perRows[per]||[]).push({cod:c,cc:(f[3]||'').trim(),sld:num(f[8]),dc:f[9]||'D'}); // saldo final do período
+    }else if(r==='C155'){ // saldos finais da ECD anterior (bloco C)
+      c155.push({cod:f[2].trim(),cc:(f[3]||'').trim(),sld:num(f[8]),dc:f[9]||'D'});
+    }else if(r==='I250'||r==='I355')mov.add(f[2].trim());
+  }
+  sp.periodos=per;
+  const pk=Object.keys(perRows).map(Number);
+  sp.src={first:bal.slice(),last:pk.length?perRows[Math.max(...pk)]:[],c155};
+  for(const a of sp.accts){
+    a.mov=mov.has(a.cod);
+    const bs=bal.filter(b=>b.cod===a.cod);
+    if(!bs.length)sp.rows.push({cod:a.cod,cc:'',sld:0,dc:'D'});
+    else bs.forEach(b=>sp.rows.push(b));
+  }
+  return sp;
+}
+
+/* ===== Leitura do plano novo (matriz de células de planilha) ===== */
+function parsePlan(matrix){
+  const strip=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+  let hi=matrix.findIndex(r=>r&&r.some(c=>/CODIGO NORMAL|CODIGO REDUZIDO/.test(strip(c))));
+  if(hi<0)throw new Error('Cabeçalho não encontrado: a planilha precisa das colunas "Código Reduzido" e "Código Normal".');
+  const H=matrix[hi].map(strip);
+  const idx=n=>H.indexOf(n), all=n=>H.map((h,i)=>h===n?i:-1).filter(i=>i>=0);
+  const iCfg=idx('CODCFGCTB'),iRed=idx('CODIGO REDUZIDO'),iDesc=idx('DESCRICAO'),iNat=idx('NATUREZA');
+  let iTipo=idx('TIPO DE CONTA'); if(iTipo<0)iTipo=idx('ANASINCNT');
+  const cn=all('CODIGO NORMAL'); if(iRed<0||!cn.length||iDesc<0||iTipo<0)throw new Error('Colunas obrigatórias ausentes (Código Reduzido, Código Normal, Descrição, Tipo de Conta).');
+  const S=v=>v==null?'':String(v).trim();
+  const data=matrix.slice(hi+1).filter(r=>r&&S(r[iRed])!=='');
+  // entre as colunas "Código Normal", a que contém pontos é a versão com máscara
+  let iDots=cn.find(i=>data.some(r=>S(r[i]).includes('.'))); if(iDots==null)iDots=cn[0];
+  let iPlain=cn.find(i=>i!==iDots); if(iPlain==null)iPlain=iDots;
+  const plan={cfg:iCfg>=0?S((data[0]||[])[iCfg]):'',analytics:[],syn:{}};
+  for(const r of data){
+    const dots=S(r[iDots]), plain=S(r[iPlain]).replace(/\D/g,'')||dots.replace(/\D/g,'');
+    const a={red:S(r[iRed]),plain,dots,desc:S(r[iDesc]),nat:iNat>=0?S(r[iNat]):'',tipo:strip(r[iTipo])};
+    a.g=planGroup(plain); a.tk=normTokens(a.desc);
+    if(a.tipo==='A')plan.analytics.push(a); else plan.syn[dots]=a;
+  }
+  return plan;
+}
+
+/* ===== Normalização de texto e similaridade ===== */
+const STOP=new Set('DE DA DO DAS DOS E A O AS OS EM NA NO PARA COM POR LTDA SA S ME EPP EIRELI CIA'.split(' '));
+function sing(w){
+  if(w.length>4&&w.endsWith('OES'))return w.slice(0,-3)+'AO';
+  if(w.length>4&&w.endsWith('AIS'))return w.slice(0,-3)+'AL';
+  if(w.length>3&&w.endsWith('S')&&!w.endsWith('SS'))return w.slice(0,-1);
+  return w;
+}
+function normTokens(s){
+  let t=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  t=t.replace(/(?<=[A-Z])0(?=[A-Z])/g,'O');            // typo: SIC0OB -> SICOOB
+  t=t.replace(/[^A-Z0-9]+/g,' ').trim();
+  const semNum=t.replace(/(\s+\d+)+$/,'');               // remove números isolados no final
+  if(semNum)t=semNum;
+  return t.split(' ').filter(w=>w&&!STOP.has(w)).map(sing);
+}
+function lev(a,b){
+  if(a===b)return 0; if(!a.length)return b.length; if(!b.length)return a.length;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];
+    for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    p=c;}
+  return p[b.length];
+}
+const levR=(a,b)=>{const m=Math.max(a.length,b.length);return m?1-lev(a,b)/m:1};
+function tokSim(a,b){
+  if(a===b)return 1; const r=levR(a,b); if(r>=.8)return r;
+  if(Math.min(a.length,b.length)>=4&&(a.startsWith(b)||b.startsWith(a)))return .85;
+  return 0;
+}
+function similarity(A,B){
+  if(!A.length||!B.length)return 0;
+  const used=new Set(); let m=0;
+  for(const a of A){let best=0,bj=-1;
+    B.forEach((b,j)=>{if(used.has(j))return;const s=tokSim(a,b);if(s>best){best=s;bj=j}});
+    if(bj>=0){used.add(bj);m+=best;}}
+  const dice=2*m/(A.length+B.length), cont=m/Math.min(A.length,B.length);
+  return .5*dice+.3*cont+.2*levR(A.join(' '),B.join(' '));
+}
+/* Grupos contábeis: A=Ativo, P=Passivo/PL, R=Receita, D=Custo/Despesa */
+function planGroup(plain){return {'1':'A','2':'P','3':'R','4':'D'}[(plain||'')[0]]||null}
+function oldGroup(a){
+  if(a.nat==='01')return 'A'; if(a.nat==='02'||a.nat==='03')return 'P';
+  const d=a.cod[0]; if(a.nat==='04'||d==='4'||d==='5')return d==='4'?'R':d==='5'?'D':null;
+  return {'1':'A','2':'P','3':'P'}[d]||null;
+}
+const contra=d=>/\(\s*-\s*\)|DEPREC|AMORTIZ/.test(String(d).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase());
+function matchAll(sp,plan){
+  const map={};
+  for(const o of sp.accts){
+    const A=normTokens(o.desc), go=oldGroup(o); let best=null,bs=-1;
+    for(const n of plan.analytics){
+      let s=similarity(A,n.tk);
+      if(A.join(' ')===n.tk.join(' ')&&A.length)s=1;
+      if(go&&n.g){s+=go===n.g?.05:-.3;}
+      if(contra(o.desc)!==contra(n.desc))s-=.2;   // conta redutora (-) / depreciação x conta principal
+      s=Math.max(0,Math.min(1,s));
+      if(s>bs){bs=s;best=n;}
+    }
+    const st=bs>=.8?'ok':bs>=.48?'warn':'none';
+    map[o.cod]={acc:st==='none'?null:best,score:bs,status:st};
+  }
+  return map;
+}
+
+/* ===== SQL I157 ===== */
+function buildSql(sp,map,o){
+  // o.src: 'first' = I155 do 1º período (saldo inicial) | 'last' = I155 do último período (saldo final) | 'c155' = C155 (saldo final da ECD anterior)
+  const q=s=>"'"+String(s).replace(/'/g,"''")+"'";
+  const nn=v=>{v=String(v==null?'':v).trim();return v===''?'NULL':/^-?\d+(\.\d+)?$/.test(v)?v:q(v)};
+  const src=(sp.src||{})[o.src||'first']||[], rows=src.slice();
+  if(!o.onlyBal){const has=new Set(src.map(r=>r.cod));for(const a of sp.accts)if(!has.has(a.cod))rows.push({cod:a.cod,cc:'',sld:0,dc:'D'});}
+  const out=[], semConta=new Set(); let n=0;
+  for(const r of rows){
+    const m=map[r.cod]; if(!m||!m.acc){if(r.sld>0||!o.onlyBal)semConta.add(r.cod);continue;}
+    if(o.onlyBal&&!(r.sld>0))continue;
+    out.push(`INSERT INTO TBLPARPLACNTANT (CODREDCNT, CODCFGCTB, CODEMP, CNTANT, CENCUSANT, SLDINIANT, NATSLDANT) VALUES (${nn(m.acc.red)}, ${nn(o.cfg)}, ${nn(o.emp)}, ${q(r.cod)}, ${r.cc?q(r.cc):'NULL'}, ${r.sld.toFixed(2)}, ${q(r.dc||'D')});`);
+    n++;
+  }
+  return {sql:out.join('\n'),count:n,semConta:semConta.size,fonte:src.length};
+}
+
+/* ===== Exportação do SPED ajustado ===== */
+function buildSped(sp,map,plan,o){
+  const codeOf=a=>o.fmt==='red'?String(a.red):o.fmt==='plain'?a.plain:a.dots;
+  const newOf=c=>{const m=map[(c||'').trim()];return m&&m.acc?m.acc:null};
+  const L=sp.lines, out=[]; const info={dupI050:0,unmapped:0};
+  const groups=[]; let placed=false;
+  const reg=l=>l.slice(1,l.indexOf('|',1));
+  for(let i=0;i<L.length;){
+    const l=L[i], r=reg(l);
+    if(r==='I050'){
+      const g={f:l.split('|'),lines:[l],kids:[]}; i++;
+      while(i<L.length&&(reg(L[i])==='I051'||reg(L[i])==='I052')){g.kids.push(L[i]);i++;}
+      groups.push(g); if(!placed){out.push('@@I050@@');placed=true;} continue;
+    }
+    if(r==='I155'||r==='I355'){           // mescla linhas que passam a ter a mesma conta nova + centro de custo
+      const M=new Map(); const I=r==='I155';
+      while(i<L.length&&reg(L[i])===r){
+        const f=L[i].split('|'), a=newOf(f[2]); if(a)f[2]=codeOf(a);
+        const k=f[2]+'|'+f[3], e=M.get(k);
+        if(!e)M.set(k,{f,n:1,v:I?[sgn(num(f[4]),f[5]),num(f[6]),num(f[7]),sgn(num(f[8]),f[9])]:[sgn(num(f[4]),f[5])]});
+        else{e.n++; e.v[0]+=sgn(num(f[4]),f[5]);
+          if(I){e.v[1]+=num(f[6]);e.v[2]+=num(f[7]);e.v[3]+=sgn(num(f[8]),f[9]);}}
+        i++;
+      }
+      for(const e of M.values()){
+        const f=e.f;
+        if(e.n>1){
+          const dc=v=>v<0?'C':'D';
+          f[4]=fmtBR(Math.abs(e.v[0]));f[5]=dc(e.v[0]);
+          if(I){f[6]=fmtBR(e.v[1]);f[7]=fmtBR(e.v[2]);f[8]=fmtBR(Math.abs(e.v[3]));f[9]=dc(e.v[3]);}
+        }
+        out.push(f.join('|'));
+      }
+      continue;
+    }
+    if(r==='I250'||r==='I157'){const f=l.split('|'),a=newOf(f[2]);if(a)f[2]=codeOf(a);out.push(f.join('|'));i++;continue;}
+    out.push(l); i++;
+  }
+  /* --- bloco I050 --- */
+  const dt=sp.dtIni, blk=[], seen=new Set();
+  const mk=(nat,ind,niv,cod,sup,desc)=>['','I050',dt,nat,ind,niv,cod,sup,String(desc).replace(/\|/g,' '),''].join('|');
+  if(!o.rebuild){
+    for(const g of groups){
+      const f=g.f, a=f[4]==='A'?newOf(f[6]):null;
+      if(f[4]==='A'&&!a)info.unmapped++;
+      if(a){ if(seen.has(a)){info.dupI050++;continue;} seen.add(a); f[6]=codeOf(a); f[8]=a.desc.replace(/\|/g,' '); }
+      blk.push(f.join('|'),...g.kids);
+    }
+  }else{
+    const syn=new Map(), an=new Map(), keep=new Set(), byOld={};
+    groups.forEach(g=>byOld[g.f[6].trim()]=g);
+    for(const g of groups){
+      if(g.f[4]!=='A')continue;
+      const a=newOf(g.f[6]);
+      if(!a){info.unmapped++;let c=g.f[6].trim();while(c&&byOld[c]&&!keep.has(c)){keep.add(c);c=(byOld[c].f[7]||'').trim();}continue;}
+      if(an.has(a)){info.dupI050++;continue;}
+      an.set(a,g);
+      for(let d=a.dots.split('.').slice(0,-1);d.length;d.pop()){const k=d.join('.');if(!syn.has(k))syn.set(k,g.f[3]);}
+    }
+    const items=[...an.keys()].map(a=>({dots:a.dots,a})).concat([...syn.keys()].map(k=>({dots:k,a:null,nat:syn.get(k)})));
+    const cmp=(x,y)=>{const A=x.split('.'),B=y.split('.');for(let i=0;i<Math.min(A.length,B.length);i++){const d=(+A[i])-(+B[i]);if(d)return d;}return A.length-B.length;};
+    items.sort((x,y)=>cmp(x.dots,y.dots));
+    const sCode=k=>{const s=plan.syn[k];return s?codeOf(s):(o.fmt==='red'?k:k.replace(/\./g,'')) };
+    for(const it of items){
+      const parts=it.dots.split('.'), sup=parts.length>1?sCode(parts.slice(0,-1).join('.')):'';
+      if(it.a){const g=an.get(it.a);blk.push(mk(g.f[3],'A',parts.length,codeOf(it.a),sup,it.a.desc),...g.kids);}
+      else blk.push(mk(it.nat,'S',parts.length,sCode(it.dots),sup,(plan.syn[it.dots]||{desc:it.dots}).desc));
+    }
+    for(const g of groups)if(keep.has(g.f[6].trim())||(g.f[4]==='A'&&!newOf(g.f[6])))blk.push(g.lines[0],...g.kids);
+  }
+  const p=out.indexOf('@@I050@@'); out.splice(p,1,...blk);
+  /* --- totalizadores --- */
+  const cnt={};
+  for(const l of out){const r=reg(l);if(r==='9900'||r==='9990'||r==='9999')continue;cnt[r]=(cnt[r]||0)+1;}
+  const origOrder=out.filter(l=>reg(l)==='9900').map(l=>l.split('|')[2]);
+  const regs=[...origOrder.filter(r=>cnt[r]),...Object.keys(cnt).filter(r=>!origOrder.includes(r))];
+  for(const r of ['9900','9990','9999'])if(!regs.includes(r))regs.push(r);
+  cnt['9900']=regs.length;cnt['9990']=1;cnt['9999']=1;
+  const body=out.filter(l=>!['9900','9990','9999'].includes(reg(l)));
+  const nine=regs.map(r=>`|9900|${r}|${r==='9900'?regs.length:r==='9990'||r==='9999'?1:cnt[r]}|`);
+  let final=body.slice();
+  const i9001=final.findIndex(l=>reg(l)==='9001');
+  final.splice((i9001>=0?i9001+1:final.length),0,...nine,'|9990|0|','|9999|0|');
+  const total=final.length, blkCount={};
+  for(const l of final){const b=reg(l)[0];blkCount[b]=(blkCount[b]||0)+1;}
+  final=final.map(l=>{const r=reg(l);
+    if(r.length===4&&r[1]==='9'&&r[2]==='9'&&r[3]==='0')return `|${r}|${blkCount[r[0]]||0}|`;
+    if(r==='9999')return `|9999|${total}|`; return l;});
+  info.linhas=total;
+  const bytes=encodeText(final.join(sp.eol)+sp.eol,sp.enc);
+  if(o.keepSig&&sp.tail&&sp.tail.length){const m=new Uint8Array(bytes.length+sp.tail.length);m.set(bytes);m.set(sp.tail,bytes.length);return {bytes:m,info};}
+  return {bytes,info};
+}
+//#CORE-END
+</script>
+<script>
+/* ===================== INTERFACE ===================== */
+const $=id=>document.getElementById(id);
+const S={sp:null,plan:null,map:{},filter:'all',q:''};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function say(t,k){const m=$('msg');m.textContent=t||'';m.className=t?k:'';}
+function cnpj(c){c=String(c||'').replace(/\D/g,'');return c.length===14?c.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):c}
+function lbl(a){return `[Red: ${a.red}] ${a.dots} - ${a.desc}`}
+
+function setupDrop(id,fn){
+  const d=$(id),inp=d.querySelector('input');
+  inp.onchange=()=>inp.files[0]&&fn(inp.files[0]);
+  ['dragenter','dragover'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('on')}));
+  ['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('on')}));
+  d.addEventListener('drop',ev=>ev.dataTransfer.files[0]&&fn(ev.dataTransfer.files[0]));
+}
+setupDrop('d1',async f=>{
+  try{
+    const buf=await f.arrayBuffer(), d=decodeSped(buf);
+    if(!/^\|0000\|/m.test(d.text))throw new Error('O arquivo não parece ser um SPED Contábil (registro |0000| não encontrado).');
+    const sp=parseSped(d.text); sp.enc=d.enc; sp.tail=d.tail; S.sp=sp;
+    $('empresa').textContent=`${sp.empresa} — CNPJ ${cnpj(sp.cnpj)}`;
+    $('mSped').textContent=`${f.name} · encoding ${d.enc} · ${sp.accts.length} contas analíticas · ${sp.rows.length} linhas de saldo · ${sp.periodos} períodos (I150)${d.tail.length?' · assinatura digital detectada':''}`;
+    say('');tryMatch();
+  }catch(e){say(e.message,'err')}
+});
+setupDrop('d2',async f=>{
+  try{
+    if(typeof XLSX==='undefined')throw new Error('Biblioteca SheetJS não carregou (verifique a conexão com a internet para o CDN).');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const m=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+    S.plan=parsePlan(m);
+    if(S.plan.cfg&&!$('pCfg').value)$('pCfg').value=S.plan.cfg;
+    $('mPlan').textContent=`${f.name} · ${S.plan.analytics.length} contas analíticas · ${Object.keys(S.plan.syn).length} sintéticas${S.plan.cfg?' · CODCFGCTB '+S.plan.cfg:''}`;
+    say('');tryMatch();
+  }catch(e){say(e.message,'err')}
+});
+function tryMatch(){
+  if(!S.sp||!S.plan)return;
+  S.map=matchAll(S.sp,S.plan);
+  $('bSql').disabled=$('bExp').disabled=false; render();
+}
+
+/* ---- tabela ---- */
+function stOf(c){return(S.map[c]||{}).status||'none'}
+function visibleRows(){
+  const q=S.q.toLowerCase().trim(), onlyMov=$('oMov').checked;
+  return S.sp.rows.filter(r=>{
+    const a=S.sp.byCod[r.cod], m=S.map[r.cod];
+    if(onlyMov&&!a.mov&&!(r.sld>0))return false;
+    if(S.filter!=='all'&&stOf(r.cod)!==S.filter)return false;
+    if(q){const h=(r.cod+' '+a.desc+' '+r.cc+' '+(m&&m.acc?lbl(m.acc):'')).toLowerCase();if(!h.includes(q))return false;}
+    return true;});
+}
+function counts(){
+  const c={all:0,ok:0,warn:0,none:0}, onlyMov=$('oMov').checked;
+  for(const a of S.sp.accts){if(onlyMov&&!a.mov)continue;c.all++;c[stOf(a.cod)]++;}
+  $('cAll').textContent=c.all;$('cOk').textContent=c.ok;$('cWarn').textContent=c.warn;$('cNone').textContent=c.none;
+}
+function render(){
+  if(!S.sp||!S.plan)return;
+  const keep=document.querySelector('.tw').scrollTop; counts();
+  const rows=visibleRows(), tb=$('tb');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty">Nenhuma conta para os filtros atuais.</td></tr>';return;}
+  const BN={ok:'Confirmado',warn:'Alerta',none:'Não identificado'};
+  tb.innerHTML=rows.map(r=>{
+    const a=S.sp.byCod[r.cod], m=S.map[r.cod], st=m.status, cur=m.acc;
+    return `<tr class="${st}" data-c="${esc(r.cod)}"><td><span class="badge ${st}">${BN[st]}${st!=='none'&&m.score!=null&&!m.manual?' '+Math.round(m.score*100)+'%':''}</span></td>
+    <td class="mono">${esc(r.cod)}</td><td>${esc(a.desc)}</td><td>${esc(r.cc)||'—'}</td>
+    <td class="n">${r.sld.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${r.sld?esc(r.dc):'—'}</td>
+    <td class="cn"><input placeholder="Filtrar conta nova…" aria-label="Filtrar conta nova"><select aria-label="Conta nova">${cur?`<option value="${S.plan.analytics.indexOf(cur)}" selected>${esc(lbl(cur))}</option>`:'<option value="">— selecione —</option>'}</select></td></tr>`;
+  }).join('');
+  document.querySelector('.tw').scrollTop=keep;
+}
+/* opções do <select> são geradas sob demanda (plano grande = tabela leve) */
+function fillSel(sel,txt,cur){
+  const t=txt.toLowerCase().trim(); let h='<option value="">— nenhuma / limpar —</option>';
+  S.plan.analytics.forEach((a,i)=>{if(!t||lbl(a).toLowerCase().includes(t)||i===cur)h+=`<option value="${i}"${i===cur?' selected':''}>${esc(lbl(a))}</option>`;});
+  sel.innerHTML=h;
+}
+const tb=$('tb');
+tb.addEventListener('focusin',e=>{
+  const td=e.target.closest('.cn'); if(!td||td.dataset.f)return;
+  const m=S.map[e.target.closest('tr').dataset.c]; td.dataset.f=1;
+  fillSel(td.querySelector('select'),'',m.acc?S.plan.analytics.indexOf(m.acc):-1);
+});
+tb.addEventListener('input',e=>{
+  if(e.target.tagName!=='INPUT')return; const td=e.target.closest('.cn'),sel=td.querySelector('select');
+  const m=S.map[e.target.closest('tr').dataset.c]; td.dataset.f=1;
+  fillSel(sel,e.target.value,m.acc?S.plan.analytics.indexOf(m.acc):-1);
+  const n=sel.options.length-1; if(e.target.value&&n>0)sel.size=Math.min(8,n+1); else sel.removeAttribute('size');
+});
+tb.addEventListener('change',e=>{
+  if(e.target.tagName!=='SELECT')return; const c=e.target.closest('tr').dataset.c, v=e.target.value;
+  S.map[c]=v===''?{acc:null,score:0,status:'none',manual:true}:{acc:S.plan.analytics[+v],score:1,status:'ok',manual:true};
+  render();
+});
+$('stats').addEventListener('click',e=>{
+  const b=e.target.closest('.stat'); if(!b)return; S.filter=b.dataset.f;
+  document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('act',x===b)); render();
+});
+$('q').oninput=e=>{S.q=e.target.value;render()};
+$('oMov').onchange=render;
+
+/* ---- SQL ---- */
+$('bSql').onclick=()=>{
+  const r=buildSql(S.sp,S.map,{cfg:$('pCfg').value,emp:$('pEmp').value,onlyBal:$('oSql').checked,src:$('pSrc').value});
+  $('sqlTxt').value=r.sql; $('sqlInfo').textContent=r.count+' comandos INSERT · origem: '+$('pSrc').selectedOptions[0].text+(r.fonte?'':' · nenhum registro encontrado nessa origem')+(r.semConta?' · '+r.semConta+' conta(s) da origem sem conta nova (ignoradas)':''); $('sqlbox').style.display='block';
+  if(!$('pCfg').value.trim()||!$('pEmp').value.trim())say('CODCFGCTB ou CODEMP em branco: os INSERTs foram gerados com NULL nesses campos.','err'); else say('');
+  $('sqlbox').scrollIntoView({behavior:'smooth'});
+};
+function save(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+$('pSrc').onchange=()=>{if($('sqlbox').style.display==='block')$('bSql').click()};
+$('bDown').onclick=()=>save($('sqlTxt').value,'I157_TBLPARPLACNTANT.sql','text/plain;charset=utf-8');
+$('bCopy').onclick=async()=>{
+  const t=$('sqlTxt');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}
+  $('bCopy').textContent='Copiado!';setTimeout(()=>$('bCopy').textContent='Copiar SQL',1500);
+};
+
+/* ---- Exportar SPED ---- */
+$('bExp').onclick=()=>{
+  const sem=S.sp.accts.filter(a=>!(S.map[a.cod]||{}).acc&&a.mov);
+  if(sem.length&&!confirm(`${sem.length} conta(s) com saldo/movimento ainda não têm conta nova e permanecerão com o código antigo no SPED. Exportar mesmo assim?`))return;
+  try{
+    const r=buildSped(S.sp,S.map,S.plan,{fmt:$('pFmt').value,keepSig:!$('oSig').checked,rebuild:$('oRebuild').checked});
+    const nome=`SPED_ECD_AJUSTADO_${String(S.sp.cnpj).replace(/\D/g,'')}.txt`;
+    save(r.bytes,nome,'text/plain');
+    say(`SPED exportado: ${r.info.linhas} linhas, ${r.info.dupI050} I050 duplicados unificados, ${r.info.unmapped} contas analíticas sem conta nova.${$('oSig').checked?'':' Atenção: a assinatura antiga foi mantida e será inválida.'}`,'info');
+  }catch(e){say('Falha ao exportar: '+e.message,'err');console.error(e)}
+};
+</script>
+</body>
+</html>
